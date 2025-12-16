@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Number Guessing Game</title>
+
+<!-- Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game-box {
+    background: #cc58db;
+    padding: 30px;
+    width: 380px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+input {
+    width: 80%;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    background: #667eea;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.levels button {
+    background: #444;
+}
+
+.stats {
+    font-weight: bold;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-box">
+    <h2>🎯 Number Guessing Game</h2>
+
+    <p id="levelInfo">Select difficulty level</p>
+
+    <div class="levels">
+        <button onclick="setLevel('easy')">Easy</button>
+        <button onclick="setLevel('medium')">Medium</button>
+        <button onclick="setLevel('hard')">Hard</button>
+    </div>
+
+    <input type="number" id="guessInput" placeholder="Enter your guess">
+
+    <div>
+        <button onclick="checkGuess()">Guess</button>
+        <button onclick="resetGame()">Reset</button>
+    </div>
+
+    <p id="message"></p>
+
+    <div class="stats">
+        <p id="attempts"></p>
+        <p id="timer"></p>
+        <p id="score"></p>
+    </div>
+</div>
+
+<script>
+let numberToGuess = 0;
+let attempts = 0;
+let maxAttempts = 0;
+let maxNumber = 0;
+let gameActive = false;
+let timeLeft = 30;
+let timerInterval;
+let score = 0;
+
+function setLevel(level) {
+    clearInterval(timerInterval);
+
+    attempts = 0;
+    score = 0;
+    gameActive = true;
+
+    if (level === "easy") {
+        maxNumber = 20;
+        maxAttempts = 7;
+        timeLeft = 40;
+    }
+    else if (level === "medium") {
+        maxNumber = 50;
+        maxAttempts = 5;
+        timeLeft = 30;
+    }
+    else {
+        maxNumber = 100;
+        maxAttempts = 3;
+        timeLeft = 20;
+    }
+
+    numberToGuess = Math.floor(Math.random() * maxNumber) + 1;
+
+    document.getElementById("levelInfo").innerText =
+        `Level: ${level.toUpperCase()} (1 - ${maxNumber})`;
+
+    document.getElementById("attempts").innerText =
+        `Attempts Left: ${maxAttempts}`;
+
+    document.getElementById("message").innerText = "";
+    document.getElementById("score").innerText = "Score: 0";
+    document.getElementById("guessInput").value = "";
+
+    startTimer();
+}
+
+function checkGuess() {
+    if (!gameActive) {
+        alert("Select a level first!");
+        return;
+    }
+
+    const guess = Number(document.getElementById("guessInput").value);
+
+    if (guess < 1 || guess > maxNumber) {
+        document.getElementById("message").innerText =
+            `Enter number between 1 and ${maxNumber}`;
+        return;
+    }
+
+    attempts++;
+
+    if (guess === numberToGuess) {
+        score = (maxAttempts - attempts + 1) * 10 + timeLeft;
+        document.getElementById("message").innerText =
+            `🎉 Correct! You won`;
+        document.getElementById("score").innerText =
+            `Score: ${score}`;
+        runConfetti();
+        endGame();
+        return;
+    }
+    else if (guess > numberToGuess) {
+        document.getElementById("message").innerText = "📉 Try LOWER!";
+    }
+    else {
+        document.getElementById("message").innerText = "📈 Try HIGHER!";
+    }
+
+    document.getElementById("attempts").innerText =
+        `Attempts Left: ${maxAttempts - attempts}`;
+
+    if (attempts >= maxAttempts) {
+        document.getElementById("message").innerText =
+            `❌ You Lose! Number was ${numberToGuess}`;
+        endGame();
+    }
+
+    document.getElementById("guessInput").value = "";
+}
+
+function startTimer() {
+    document.getElementById("timer").innerText =
+        `Time Left: ${timeLeft}s`;
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText =
+            `Time Left: ${timeLeft}s`;
+
+        if (timeLeft <= 0) {
+            document.getElementById("message").innerText =
+                `⏰ Time Up! Number was ${numberToGuess}`;
+            endGame();
+        }
+    }, 1000);
+}
+
+function endGame() {
+    gameActive = false;
+    clearInterval(timerInterval);
+}
+
+function resetGame() {
+    clearInterval(timerInterval);
+    gameActive = false;
+    document.getElementById("levelInfo").innerText = "Select difficulty level";
+    document.getElementById("message").innerText = "";
+    document.getElementById("attempts").innerText = "";
+    document.getElementById("timer").innerText = "";
+    document.getElementById("score").innerText = "";
+    document.getElementById("guessInput").value = "";
+}
+
+/* 🎉 YOUR CONFETTI CODE (UNCHANGED) */
+function runConfetti() {
+    const end = Date.now() + 15 * 1000;
+    const colors = ["#bb0000", "#ffffff"];
+
+    (function frame() {
+        confetti({ particleCount: 2, angle: 60, spread: 55, origin: { x: 0 }, colors });
+        confetti({ particleCount: 2, angle: 120, spread: 55, origin: { x: 1 }, colors });
+
+        if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+}
+</script>
+
+</body>
+</html>
